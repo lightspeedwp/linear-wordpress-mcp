@@ -47,10 +47,16 @@ const LinkIssueToPostSchema = z.object({
   post_id: z.number().describe("WordPress post ID"),
 });
 
+export interface ToolInputSchema {
+  type: "object";
+  properties?: Record<string, object>;
+  required?: string[];
+}
+
 export interface ToolDefinition {
   name: string;
   description: string;
-  inputSchema: object;
+  inputSchema: ToolInputSchema;
   handler: (
     input: unknown,
     linearClient: LinearClient | null,

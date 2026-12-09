@@ -8,16 +8,25 @@
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
 import { LinearClient } from "./linear/client.js";
 import { WordPressClient } from "./wordpress/client.js";
 import { tools, getToolByName } from "./tools/index.js";
 import type { Env, ToolContext } from "./types/index.js";
 
 // Initialize MCP server
-const server = new Server({
-  name: "linear-wordpress-mcp",
-  version: "1.0.0",
-});
+const server = new Server(
+  {
+    name: "linear-wordpress-mcp",
+    version: "1.0.0",
+  },
+  {
+    capabilities: { tools: {} },
+  }
+);
 
 // Global clients (initialized with environment variables)
 let linearClient: LinearClient | null = null;
@@ -76,8 +85,13 @@ const toolDefinitions = tools.map((toolDef) => ({
   inputSchema: toolDef.inputSchema,
 }));
 
-// Set up server request handler
-server.setRequestHandler(toolDefinitions as any, async (name: string, args: unknown): Promise<Record<string, unknown>> => {
+// Set up server request handlers
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: toolDefinitions,
+}));
+
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name, arguments: args } = request.params;
   const toolDef = getToolByName(name);
 
   if (!toolDef) {
@@ -95,13 +109,30 @@ server.setRequestHandler(toolDefinitions as any, async (name: string, args: unkn
   };
 
   try {
-    const result = await toolDef.handler(args, linearClient, wordPressClient, context);
-    return result as Record<string, unknown>;
+    const result = await toolDef.handler(
+      args ?? {},
+      linearClient,
+      wordPressClient,
+      context
+    );
+    return {
+      content: [
+        {
+          type: "text",
+          text:
+            typeof result === "string"
+              ? result
+              : JSON.stringify(result, null, 2),
+        },
+      ],
+    };
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : String(error);
     console.error(`[MCP] Tool error in ${name}:`, errorMessage);
-    throw new Error(`Tool execution failed: ${errorMessage}`);
+    throw new Error(`Tool execution failed: ${errorMessage}`, {
+      cause: error,
+    });
   }
 });
 

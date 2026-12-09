@@ -59,8 +59,7 @@ export interface AppError {
   retryable?: boolean;
 }
 
-export class AppErrorImpl implements AppError {
-  message: string;
+export class AppErrorImpl extends Error implements AppError {
   code: string;
   statusCode?: number;
   retryable?: boolean;
@@ -71,8 +70,9 @@ export class AppErrorImpl implements AppError {
     statusCode?: number,
     retryable?: boolean
   ) {
+    super(message);
+    this.name = "AppErrorImpl";
     this.code = code;
-    this.message = message;
     this.statusCode = statusCode || 500;
     this.retryable = retryable || false;
   }
