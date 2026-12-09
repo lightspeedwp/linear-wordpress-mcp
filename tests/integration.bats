@@ -48,8 +48,8 @@ teardown() {
   [ "$status" -eq 0 ]
 }
 
-@test "jest.config.js exists" {
-  [ -f "jest.config.js" ]
+@test "jest config exists" {
+  [ -f "jest.config.cjs" ] || [ -f "jest.config.js" ]
 }
 
 # Environment tests
