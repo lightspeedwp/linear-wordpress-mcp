@@ -1,4 +1,3 @@
-import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { LinearClient } from './linear/client.js'
 import { WordPressClient } from './wordpress/client.js'
 import { tools } from './tools/index.js'
@@ -63,13 +62,16 @@ async function handleRequest(request: Request, env: CloudflareEnv): Promise<Resp
     )
   }
 
+  // Declared outside the try block so the error response can echo the request id
+  let body: Record<string, unknown> | undefined
+
   try {
     const contentType = request.headers.get('content-type')
     if (!contentType?.includes('application/json')) {
       return new Response('Content-Type must be application/json', { status: 400 })
     }
 
-    const body = await request.json() as Record<string, unknown>
+    body = await request.json() as Record<string, unknown>
 
     // Validate JSON-RPC 2.0 structure
     if (!body.jsonrpc || body.jsonrpc !== '2.0') {
@@ -104,12 +106,6 @@ async function handleRequest(request: Request, env: CloudflareEnv): Promise<Resp
       WORDPRESS_AUTH_USER: env.WORDPRESS_AUTH_USER,
       WORDPRESS_AUTH_PASSWORD: env.WORDPRESS_AUTH_PASSWORD
     } as Env)
-
-    // Create MCP server
-    const server = new Server({
-      name: 'linear-wordpress-mcp',
-      version: '1.0.0'
-    })
 
     // Handle different MCP methods
     const method = body.method as string
@@ -151,8 +147,9 @@ async function handleRequest(request: Request, env: CloudflareEnv): Promise<Resp
           env: {
             LINEAR_API_KEY: env.LINEAR_API_KEY,
             WORDPRESS_REST_API_URL: env.WORDPRESS_REST_API_URL,
-            USER_EMAIL: env.USER_EMAIL || 'unknown@example.com'
-          } as Env,
+            WORDPRESS_AUTH_USER: env.WORDPRESS_AUTH_USER,
+            WORDPRESS_AUTH_PASSWORD: env.WORDPRESS_AUTH_PASSWORD
+          },
           userEmail: env.USER_EMAIL || 'unknown@example.com'
         }
       )

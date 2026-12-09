@@ -24,18 +24,21 @@ module.exports = {
       statements: 50
     }
   },
-  moduleFileExtensions: ['ts', 'js', 'json'],
-  testTimeout: 120000,
-  verbose: true,
-  roots: ['<rootDir>'],
-  modulePaths: ['<rootDir>'],
-  globals: {
-    'ts-jest': {
+  transform: {
+    '^.+\\.tsx?$': ['ts-jest', {
       tsconfig: {
         esModuleInterop: true,
         allowSyntheticDefaultImports: true,
         strict: true
       }
-    }
-  }
+    }]
+  },
+  moduleFileExtensions: ['ts', 'js', 'json'],
+  moduleNameMapper: {
+    '^(\\.{1,2}/.*)\\.js$': '$1'
+  },
+  testTimeout: 120000,
+  verbose: true,
+  roots: ['<rootDir>'],
+  modulePaths: ['<rootDir>']
 };
