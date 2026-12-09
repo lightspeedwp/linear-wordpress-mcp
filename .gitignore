@@ -52,6 +52,7 @@ out/
 
 # Secrets (never commit)
 .env*
+!.env.example
 secrets/
 *.pem
 *.key

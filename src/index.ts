@@ -129,7 +129,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : String(error);
-    console.error(`[MCP] Tool error in ${name}:`, errorMessage);
+    console.error("[MCP] Tool error in %s: %s", name, errorMessage);
     throw new Error(`Tool execution failed: ${errorMessage}`, {
       cause: error,
     });

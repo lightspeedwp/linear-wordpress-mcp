@@ -25,9 +25,12 @@ jobs:
       contents: read
     steps:
       - name: Resolve target environment
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "DEPLOY_ENVIRONMENT=${{ inputs.environment }}" >> "$GITHUB_ENV"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "DEPLOY_ENVIRONMENT=$INPUT_ENVIRONMENT" >> "$GITHUB_ENV"
           else
             echo "DEPLOY_ENVIRONMENT=production" >> "$GITHUB_ENV"
           fi
